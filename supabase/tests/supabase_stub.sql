@@ -30,3 +30,15 @@ create or replace function storage.foldername(name text) returns text[] language
 $$;
 grant usage on schema storage to authenticated, anon;
 grant select, insert, delete on storage.objects to authenticated;
+
+-- auth.jwt() and the MFA factor table, as on Supabase (only the columns we use).
+create or replace function auth.jwt() returns jsonb language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
+$$;
+grant execute on function auth.jwt() to anon, authenticated, service_role;
+create table if not exists auth.mfa_factors (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  factor_type text not null default 'totp',
+  status text not null default 'unverified'
+);

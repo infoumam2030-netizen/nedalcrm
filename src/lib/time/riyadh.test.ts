@@ -25,3 +25,15 @@ describe("relativeDue", () => {
     expect(relativeDue(new Date("2026-12-09T09:00:00Z"), now)).toEqual({ text: "خلال 4 يوم", late: false });
   });
 });
+
+import { riyadhDateKey, toRiyadhInput } from "./riyadh";
+describe("Riyadh calendar helpers", () => {
+  it("puts 22:30 UTC on the next Riyadh day", () => {
+    expect(riyadhDateKey(new Date("2026-12-05T22:30:00Z"))).toBe("2026-12-06");
+  });
+  it("round-trips datetime-local input as +03:00", () => {
+    const v = toRiyadhInput(new Date("2026-12-05T12:15:00Z"));
+    expect(v).toBe("2026-12-05T15:15");
+    expect(new Date(`${v}:00+03:00`).toISOString()).toBe("2026-12-05T12:15:00.000Z");
+  });
+});

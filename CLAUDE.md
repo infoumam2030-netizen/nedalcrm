@@ -25,4 +25,4 @@ Current phase is in DEVELOPMENT_PLAN.md. **Never start the next phase without ow
 - Tailwind 4 runs through the `@tailwindcss/turbopack` loader in `next.config.ts` — don't remove it.
 
 ## Commands
-`npm run dev` · `npm test` · `npm run db:test` · `npm run lint` · `npm run typecheck` · `npm run build` · `npm run check:mockups`
+`npm run dev` · `npm test` · `npm run db:test` · `npm run lint` · `npm run typecheck` · `npm run build`

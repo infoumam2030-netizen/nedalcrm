@@ -7,7 +7,7 @@ visibly disabled with their phase tag, as in the mockups).
 | Phase | Status |
 |---|---|
 | 00 — Architecture & Design | **Approved by owner (2026-12-05)** |
-| 01 — Core Operations MVP | Approved to start; blocked on Supabase dev/staging projects |
+| 01 — Core Operations MVP | **Built (branch `claude/phase-01`)**; waiting for Supabase + Vercel connection, real-run tests and owner approval |
 | 02 — Packages & Content | Not started |
 | 03 — Sales & Finance | Not started |
 | 04 — Intelligence & Integrations | Not started |

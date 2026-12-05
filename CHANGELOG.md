@@ -2,6 +2,23 @@
 
 Format: Keep a Changelog. Dates are Asia/Riyadh.
 
+## [0.1.0] — 2026-12-06 — Phase 01: Core Operations MVP (built; awaiting Supabase connection and owner approval)
+
+### Added
+- Auth: login/logout, password reset via `/auth/confirm`, session refresh in `proxy.ts`, one-time `/setup` for the owner, invitation links (hash-only storage), TOTP MFA with mandatory enrolment for the owner.
+- MFA enforced in Postgres (`private.session_ok`): accounts with a verified factor get no rows from aal1 sessions.
+- Owner pages: overview, approval center, clients (list/create/edit, owner-only contacts), team (invite/revoke, reviewer flag, suspend), settings (scoring weights versions, DEMO seed/purge).
+- Tasks: quick create + checklist, list and kanban with filters, task page with workflow actions via RPCs, direct-to-Storage uploads, 10-minute signed downloads, comments + help requests, review rounds, immutable activity timeline.
+- Member pages: My Day, calendar (month grid / mobile agenda), notifications, performance, account, search (Ctrl+K).
+- `seed_demo_data()` RPC; performance scoring module with unit tests.
+- Arabic step-by-step Supabase + Vercel guide in DEPLOYMENT.md.
+
+### Changed
+- `typecheck` runs `next typegen` first. Removed Phase 00 mockups and `check:mockups`.
+
+### Tests (run)
+- Unit 19/19, DB 70/70, typecheck, lint, build — all passing. Signed-in flows not yet run on real Supabase (KI-011).
+
 ## [0.0.1] — 2026-12-05 — Phase 00: Architecture & Design (approved by owner)
 
 ### Added

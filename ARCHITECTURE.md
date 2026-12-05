@@ -51,37 +51,39 @@ flowchart LR
 ## 2. Repository layout
 
 ```
-nedal-os/
+nedalcrm/
 ├─ src/
-│  ├─ app/                     Next.js routes
+│  ├─ app/
 │  │  ├─ layout.tsx            lang=ar dir=rtl, fonts, noindex metadata
 │  │  ├─ favicon.ico, icon.png, apple-icon.png   ORIGINAL brand icon (+ derived sizes)
 │  │  ├─ manifest.ts, robots.ts
-│  │  ├─ page.tsx              Phase 00 placeholder
-│  │  └─ mockups/              Phase 00 design mockups (404 in production)
-│  ├─ components/ui            Brand, Button, Badges, Card, MockBanner
-│  ├─ components/shell         OwnerShell, TeamShell
-│  ├─ lib/domain/task.ts       statuses, transitions, overdue rule (+ tests)
-│  ├─ lib/time/riyadh.ts       Asia/Riyadh formatting, greeting (+ tests)
-│  ├─ lib/mock/demo.ts         DEMO data for mockups only
-│  └─ proxy.ts                 blocks /mockups in production
+│  │  ├─ page.tsx              role redirect (owner → /overview, member → /my-day)
+│  │  ├─ (auth)/               login, forgot/reset password, mfa, invite/[token], setup + actions.ts
+│  │  ├─ (app)/                signed-in area: layout (shell, MFA gate, badges) + pages
+│  │  │   overview, approvals, clients, team, settings        (owner)
+│  │  │   my-day, tasks, tasks/new, tasks/[id], calendar,
+│  │  │   notifications, performance, account, search          (all, RLS-scoped)
+│  │  ├─ auth/confirm/route.ts  email link handler (token_hash / code)
+│  │  ├─ files/[attachmentId]/  10-minute signed URL after RLS check
+│  │  ├─ logout/route.ts        POST only, same-origin
+│  │  └─ not-configured/        shown until Supabase env vars exist
+│  ├─ components/ui            Brand, Button, Badges, Card, Form, Page helpers
+│  ├─ components/shell         AppShell (role-aware nav, drawer, bottom bar, Ctrl+K)
+│  ├─ components/tasks         TaskList, TaskBoard
+│  ├─ lib/domain               task rules, activity labels, client labels, performance score (+ tests)
+│  ├─ lib/time/riyadh.ts       Asia/Riyadh formatting (+ tests)
+│  ├─ lib/validation           Zod schemas
+│  ├─ lib/supabase/browser.ts  browser client (Storage uploads only)
+│  ├─ server/                  server-only: supabase clients, auth (DAL), data queries, tokens, invitations
+│  └─ proxy.ts                 session refresh + optimistic login redirect
 ├─ supabase/
-│  ├─ migrations/              SQL migrations (core schema, storage)
+│  ├─ migrations/              core schema, storage, phase 01 additions, MFA enforcement
 │  └─ tests/                   local Postgres harness + RLS/workflow tests
-├─ scripts/check-mockups.mjs   Playwright responsive check + screenshots
 └─ *.md                        project documentation
 ```
 
-Phase 01 adds (planned):
 
-```
-src/app/(auth)/login, invite/[token], reset-password
-src/app/(owner)/overview, approvals, clients, tasks, team, settings
-src/app/(team)/my-day, my-tasks, calendar, notifications, performance, account
-src/server/                    server-only: supabase clients, actions, queries
-src/lib/validation/            Zod schemas shared by forms and actions
-e2e/                           Playwright end-to-end tests (acceptance criteria)
-```
+Not yet added: `e2e/` Playwright suite (needs a real Supabase project, KI-011).
 
 ## 3. Request & data flow
 
@@ -90,11 +92,13 @@ e2e/                           Playwright end-to-end tests (acceptance criteria)
    `approval_queue`. RLS filters rows. Nothing is fetched client-side with
    elevated keys.
 2. **Write**: form → Server Action → Zod validation (Arabic messages) → Supabase
-   RPC or insert with the **user's** JWT → RLS/trigger checks → `revalidatePath`.
+   RPC or insert with the **user's** JWT → RLS/trigger checks → `refresh()`.
    Forms keep entered text on validation error (master prompt §29).
 3. **Privileged operations** (service role, server only, never shipped to the browser):
-   creating invited users, generating signed file URLs (after the RLS read
-   succeeded), the demo seed in dev/staging.
+   creating invited users and the one-time owner setup. Signed file URLs and the
+   DEMO seed run with the user's own session (Storage RLS / owner-only RPC).
+   File uploads go browser → Storage directly (Storage RLS checks the task folder),
+   then a Server Action records the attachment after confirming the object exists.
 4. **Scheduled**: `pg_cron` → `public.run_task_alerts()` every 15 minutes;
    dedupe keys make it safe to run twice. Renewal alerts (Phase 03) follow the
    same pattern.

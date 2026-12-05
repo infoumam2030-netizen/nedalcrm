@@ -1,15 +1,27 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { BrandMark } from "@/components/ui/brand";
+import { isSupabaseConfigured } from "@/lib/env";
+import { getCurrentUser, homeFor } from "@/server/auth";
+import { createClient } from "@/server/supabase";
 
-// Phase 00 placeholder. Phase 01 replaces this with an auth-aware redirect
-// (owner -> /overview, member -> /my-day, anonymous -> /login).
+async function Route() {
+  await connection(); // always decide per request, never bake a redirect at build time
+  if (isSupabaseConfigured) {
+    const supabase = await createClient();
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") redirect("/mfa");
+  }
+  const user = await getCurrentUser();
+  redirect(user ? homeFor(user) : "/login");
+  return null;
+}
+
 export default function Home() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center">
-      <BrandMark size={72} />
-      <div>
-        <h1 className="text-xl font-semibold">نظام إدارة الأعمال</h1>
-        <p className="mt-2 text-sm text-muted">قيد التطوير — المرحلة 00 (التصميم والمعمارية)</p>
-      </div>
-    </main>
+    <Suspense fallback={<main className="flex min-h-dvh items-center justify-center"><BrandMark size={48} /></main>}>
+      <Route />
+    </Suspense>
   );
 }

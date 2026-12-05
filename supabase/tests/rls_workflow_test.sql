@@ -230,6 +230,25 @@ select tests.ok((select count(*) from public.clients) = 1 and (select count(*) f
   'purge_demo_data removes only DEMO rows');
 reset role;
 
+-- ---------------- Phase 01 additions ----------------
+insert into public.tasks (id, title, client_id, assignee_id, created_by, due_at) values
+  ('20000000-0000-0000-0000-000000000009', 'Comment test', '10000000-0000-0000-0000-000000000002',
+   '00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000a', now() + interval '1 day');
+set role authenticated;
+select tests.act_as('00000000-0000-0000-0000-00000000000c');
+insert into public.task_comments (task_id, author_id, kind, body) values
+  ('20000000-0000-0000-0000-000000000009', '00000000-0000-0000-0000-00000000000c', 'help_request', 'أحتاج الشعار');
+select tests.act_as('00000000-0000-0000-0000-00000000000a');
+select tests.ok(exists (select 1 from public.notifications where type = 'help_request'), 'help request notifies owner');
+insert into public.task_comments (task_id, author_id, body) values
+  ('20000000-0000-0000-0000-000000000009', '00000000-0000-0000-0000-00000000000a', 'تم الإرسال');
+select tests.act_as('00000000-0000-0000-0000-00000000000c');
+select tests.ok(exists (select 1 from public.notifications where type = 'task_comment'), 'owner comment notifies assignee');
+select tests.ok(public.mark_all_notifications_read() >= 1, 'member marks all own notifications read');
+select tests.ok(not exists (select 1 from public.notifications where read_at is null), 'no unread left for member');
+select tests.ok(exists (select 1 from public.activity_logs where action = 'task.help_requested'), 'help request is in activity log');
+reset role;
+
 -- ---------------- Storage: task files ----------------
 insert into storage.objects (bucket_id, name) values
   ('task-files', '20000000-0000-0000-0000-000000000002/aaa-brief.pdf');
@@ -241,6 +260,36 @@ select tests.denied($$insert into storage.objects (bucket_id, name)
 select tests.act_as('00000000-0000-0000-0000-00000000000c');
 select tests.ok((select count(*) from storage.objects) = 1, 'assignee can see own task files');
 reset role;
+
+-- ---------------- Demo seed (owner only) ----------------
+set role authenticated;
+select tests.act_as('00000000-0000-0000-0000-00000000000b');
+select tests.denied($$select public.seed_demo_data()$$, 'member cannot seed demo data');
+select tests.act_as('00000000-0000-0000-0000-00000000000a');
+select public.seed_demo_data();
+select tests.ok((select count(*) from public.tasks where is_demo) = 4
+  and (select count(*) from public.clients where is_demo and name = 'مطعم المثال' and renewal_date = date '2027-02-01') = 1,
+  'seed_demo_data creates 1 DEMO client and 4 DEMO tasks');
+select tests.ok((select count(*) from public.task_board where is_demo and is_overdue) = 1, 'one DEMO task is overdue (computed)');
+select tests.denied($$select public.seed_demo_data()$$, 'seeding twice is rejected');
+select public.purge_demo_data();
+select tests.ok(not exists (select 1 from public.clients where is_demo) and not exists (select 1 from public.tasks where is_demo),
+  'purge removes the seeded DEMO data');
+reset role;
+
+-- ---------------- MFA enforced in the database ----------------
+insert into auth.mfa_factors (user_id, status) values ('00000000-0000-0000-0000-00000000000a', 'verified');
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000a', 'role', 'authenticated', 'aal', 'aal1')::text, false);
+select tests.ok((select count(*) from public.tasks) = 0 and (select count(*) from public.clients) = 0,
+  'owner with verified MFA sees nothing from an aal1 session');
+select tests.denied($$select public.seed_demo_data()$$, 'aal1 session cannot call owner RPCs once MFA is enrolled');
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000a', 'role', 'authenticated', 'aal', 'aal2')::text, false);
+select tests.ok((select count(*) from public.clients) > 0, 'owner with aal2 session has full access');
+select tests.act_as('00000000-0000-0000-0000-00000000000c');
+select tests.ok((select count(*) from public.tasks) > 0, 'member without MFA keeps aal1 access');
+reset role;
+delete from auth.mfa_factors;
 
 -- ---------------- Schema hygiene ----------------
 select tests.ok(not exists (

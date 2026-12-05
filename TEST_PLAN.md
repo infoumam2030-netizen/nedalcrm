@@ -7,13 +7,13 @@ No test result is reported unless it was actually run (see REVIEW_REPORT.md).
 
 | Layer | Tool | What | Command | Status |
 |---|---|---|---|---|
-| Unit | Vitest | domain rules: overdue, transitions, Riyadh time, (Phase 03) money/VAT rounding | `npm test` | **14 passing** |
-| Database / RLS | psql on PostgreSQL 16 + Supabase stub | policies as real `authenticated`/`anon` roles, RPC workflow, constraints, idempotency, FK indexes, RLS coverage | `npm run db:test` | **56 passing** |
+| Unit | Vitest | domain rules: overdue, transitions, Riyadh time, (Phase 03) money/VAT rounding | `npm test` | **19 passing** |
+| Database / RLS | psql on PostgreSQL 16 + Supabase stub | policies as real `authenticated`/`anon` roles, RPC workflow, constraints, idempotency, FK indexes, RLS coverage | `npm run db:test` | **70 passing** |
 | Database on real Supabase | Supabase CLI (`supabase db reset` + same SQL suite, or pgTAP) | same as above against real `auth`/`storage` schemas | `supabase test db` | Phase 01 |
 | Type & lint | tsc, ESLint (next config) | | `npm run typecheck`, `npm run lint` | passing |
 | Build | `next build` | | `npm run build` | passing |
-| Responsive (mockups) | Playwright (pre-installed Chromium) | 8 screens × 360/390/430/768/1440: HTTP 200, no document overflow, no console errors, screenshots | `BASE_URL=… npm run check:mockups` | **40 passing** |
-| End-to-end | Playwright test runner | all 25 acceptance criteria with real Supabase, at mobile + desktop | `npm run e2e -- --trace off` | Phase 01 |
+| Responsive (Phase 00 mockups) | Playwright | 8 screens × 5 widths | removed with the mockups | 40 passed in Phase 00 |
+| End-to-end | Playwright test runner | all 25 acceptance criteria with real Supabase, at mobile + desktop | `npm run e2e -- --trace off` | **Not yet — needs Supabase (KI-011)** |
 | API-level permission | Playwright `request` / supabase-js with member token | direct PostgREST + RPC calls trying to escalate | part of E2E | Phase 01 |
 | Backup restore | Supabase PITR / pg_dump restore into scratch project | row counts + checksum of key tables | manual runbook | Phase 05 |
 
