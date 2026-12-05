@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+/*
+ * Nedal Elabid OS — design tokens.
+ * Brand values are copied from nedalmarketing.com (stylesheet
+ * /_next/static/css/548fd2fb4181ee45.css, captured 2026-12-05).
+ * Anything marked [FUNCTIONAL] is NOT part of the brand: it is a
+ * status colour required by the product and documented in DESIGN_SYSTEM.md.
+ */
+
+:root {
+  /* ---- Brand surfaces (exact site values) ---- */
+  --color-void: #000;
+  --color-ink: #0a0a0a;
+  --color-graphite: #111;
+  --color-graphite-soft: #181818;
+  --color-graphite-hard: #222;
+  --color-offwhite: #fff;
+  --color-paper: #f5f5f5;
+  --color-muted: #9a9a9a;
+  --color-dim: #5f5f5f;
+  --color-line: #ffffff1f;
+  --color-line-strong: #ffffff42;
+
+  /* ---- Brand accent (exact site values) ---- */
+  --accent: #bef532;
+  --accent-ink: #000;
+  --accent-hover: #d6ff7a; /* observed in site CSS */
+  --accent-press: #a9e024; /* observed in site CSS */
+  --accent-wash: #bef53224; /* observed in site CSS */
+
+  /* ---- [FUNCTIONAL] status colours (not brand) ---- */
+  --status-danger: #ff6b5e;
+  --status-danger-wash: #ff6b5e1f;
+  --status-warning: #f5b83d;
+  --status-warning-wash: #f5b83d1f;
+  --status-success: #34d399; /* = Tailwind emerald-400, present in site CSS */
+  --status-success-wash: #34d3991f;
+  --status-info: #7cb8ff;
+  --status-info-wash: #7cb8ff1f;
+
+  /* ---- Motion (exact site values) ---- */
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-void: var(--color-void);
+  --color-ink: var(--color-ink);
+  --color-graphite: var(--color-graphite);
+  --color-graphite-soft: var(--color-graphite-soft);
+  --color-graphite-hard: var(--color-graphite-hard);
+  --color-offwhite: var(--color-offwhite);
+  --color-paper: var(--color-paper);
+  --color-muted: var(--color-muted);
+  --color-dim: var(--color-dim);
+  --color-line: var(--color-line);
+  --color-line-strong: var(--color-line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-wash: var(--accent-wash);
+  --color-danger: var(--status-danger);
+  --color-danger-wash: var(--status-danger-wash);
+  --color-warning: var(--status-warning);
+  --color-warning-wash: var(--status-warning-wash);
+  --color-success: var(--status-success);
+  --color-success-wash: var(--status-success-wash);
+  --color-info: var(--status-info);
+  --color-info-wash: var(--status-info-wash);
+
+  --font-arabic: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-arabic);
+
+  --ease-premium: var(--ease-premium);
+}
+
+html {
+  background: var(--color-void);
+  color: var(--color-offwhite);
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-arabic);
+  background: var(--color-void);
+  color: var(--color-offwhite);
+  min-height: 100dvh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Site pattern: small uppercase label. Arabic drops letter-spacing (as on the site). */
+.label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+[lang="ar"] .label {
+  letter-spacing: 0;
+  font-size: 0.75rem;
+}
+
+/* Numbers, IDs, money: tabular figures in JetBrains Mono (site's Latin face). */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Site pattern: accent button "shine" on hover. */
+.btn-shine {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+}
+.btn-shine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, #0000 20%, #ffffff38 50%, #0000 80%);
+  transform: translate(-120%);
+  transition: transform 0.75s var(--ease-premium);
+}
+.btn-shine:hover::before,
+.btn-shine:focus-visible::before {
+  transform: translate(120%);
+}
+
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@keyframes rise-in {
+  0% { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-rise-in {
+  animation: rise-in 0.5s var(--ease-premium) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
