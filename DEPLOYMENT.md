@@ -13,14 +13,13 @@ personal website and its database are **separate** and must not be touched.
 
 ### الخطوة 1 — قاعدة البيانات (Supabase)
 1. افتح مشروع Supabase الخاص بالنظام (**ليس** مشروع الموقع الشخصي).
-2. من القائمة: **SQL Editor** ← New query. انسخ محتوى كل ملف من مجلد `supabase/migrations/` **بالترتيب**، والصق ثم Run:
-   1. `20261205000100_core_schema.sql`
-   2. `20261205000200_storage.sql`
-   3. `20261206000100_phase01_additions.sql`
-   4. `20261206000200_mfa_enforcement.sql`
+2. **Database ← Extensions**: ابحث عن `pg_cron` وفعّله.
+   ثم من القائمة: **SQL Editor** ← New query. افتح الملف `supabase/setup_all.sql` من GitHub
+   (زر **Raw** ثم انسخ الكل)، والصقه، واضغط **Run** مرة واحدة فقط.
+   هذا الملف يجمع كل ملفات `supabase/migrations/` بالترتيب ويضيف جدولة التنبيهات.
 
-   (بديل للمطوّرين: `supabase link` ثم `supabase db push`.)
-3. **Database ← Extensions**: فعّل `pg_cron`، ثم نفّذ في SQL Editor:
+   (بديل للمطوّرين: `supabase link` ثم `supabase db push`، ثم أمر الجدولة في الخطوة 3.)
+3. (مُضمَّن في `setup_all.sql` — فقط للمعلومية) أمر جدولة التنبيهات:
    ```sql
    select cron.schedule('task-alerts', '*/15 * * * *', $$select public.run_task_alerts()$$);
    ```
